@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{8A4C2F19-6E12-4F5A-B83D-2E4F1B8D9201}</ProjectGuid>
+    <RootNamespace>IbnDetected_core</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
+  </ImportGroup>
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <IntDir>$(Platform)\$(Configuration)Core\</IntDir>
+    <TargetName>IbnDetected_core</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>src;vendor\luau\Common\include;vendor\luau\Ast\include;vendor\luau\Compiler\include;vendor\luau\Bytecode\include;vendor\zstd\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;NOMINMAX;WIN32_LEAN_AND_MEAN;IBNDETECTED_CORE_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalLibraryDirectories>vendor\zstd\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>zstd_static.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\attachment\attach.cpp" />
+    <ClCompile Include="src\bridge\ibndetected_api.cpp" />
+    <ClCompile Include="src\execution\execute.cpp" />
+    <ClCompile Include="src\memory\memory.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\Allocator.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\Ast.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\Confusables.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\Cst.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\Lexer.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\Location.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\Parser.cpp" />
+    <ClCompile Include="vendor\luau\Ast\src\PrettyPrinter.cpp" />
+    <ClCompile Include="vendor\luau\Bytecode\src\BytecodeBuilder.cpp" />
+    <ClCompile Include="vendor\luau\Common\src\StringUtils.cpp" />
+    <ClCompile Include="vendor\luau\Common\src\TimeTrace.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\BuiltinFolding.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\Builtins.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\Compiler.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\ConstantFolding.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\CostModel.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\lcode.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\TableShape.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\Types.cpp" />
+    <ClCompile Include="vendor\luau\Compiler\src\ValueTracking.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\attachment\attach.h" />
+    <ClInclude Include="src\bridge\ibndetected_api.h" />
+    <ClInclude Include="src\execution\execute.h" />
+    <ClInclude Include="src\memory\memory.h" />
+    <ClInclude Include="src\update\offsets.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="src\memory\luck.asm" />
+    <None Include="src\env\init.luau" />
+    <None Include="vendor\zstd\lib\zstd_static.lib" />
+    <None Include="vendor\luau\Bytecode\src\tables\signature-constant.bin" />
+    <None Include="vendor\luau\Bytecode\src\tables\signature-linear-a.bin" />
+    <None Include="vendor\luau\Bytecode\src\tables\signature-linear-b.bin" />
+    <None Include="vendor\luau\Bytecode\src\tables\signature-quadratic.bin" />
+    <ResourceCompile Include="IbnDetected.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
+  </ImportGroup>
+</Project>

@@ -1,0 +1,857 @@
+<Window x:Class="IbnDetectedUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="IbnDetected"
+        Width="940"
+        Height="630"
+        MinWidth="720"
+        MinHeight="460"
+        Background="{StaticResource Theme.BackgroundBrush}"
+        Foreground="{StaticResource Theme.TextPrimaryBrush}"
+        Icon="pack://application:,,,/Assets/icon.ico"
+        ResizeMode="CanResize"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            CornerRadius="0"
+                            GlassFrameThickness="1"
+                            ResizeBorderThickness="5"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.InputBindings>
+        <KeyBinding Key="Return" Modifiers="Control" Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=ExecuteShortcutCommand}" />
+        <KeyBinding Key="F5" Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=ExecuteShortcutCommand}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=SaveShortcutCommand}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=OpenShortcutCommand}" />
+        <KeyBinding Key="T" Modifiers="Control" Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=NewTabShortcutCommand}" />
+    </Window.InputBindings>
+
+    <Border x:Name="RootBorder"
+            Background="{StaticResource Theme.BackgroundBrush}"
+            BorderBrush="{StaticResource Theme.BorderBrush}"
+            BorderThickness="1"
+            Opacity="0"
+            RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="WindowScale" ScaleX="0.975" ScaleY="0.975" />
+                <TranslateTransform x:Name="WindowTranslate" Y="8" />
+            </TransformGroup>
+        </Border.RenderTransform>
+
+        <Grid x:Name="Container">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="45" />
+                <RowDefinition Height="45" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Background="{StaticResource Theme.BackgroundBrush}"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="10,0,8,0">
+                        <ToggleButton x:Name="SidebarToggleBtn"
+                                      IsChecked="True"
+                                      Width="30" Height="30"
+                                      Cursor="Hand"
+                                      ToolTip="Toggle Sidebar"
+                                      Click="SidebarToggleBtn_Click">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Bd" Background="{StaticResource Theme.SurfaceBrush}" CornerRadius="5" RenderTransformOrigin="0.5,0.5">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform x:Name="ToggleScale" ScaleX="1" ScaleY="1" />
+                                        </Border.RenderTransform>
+                                        <Grid>
+                                            <Border x:Name="HoverBg" Background="{StaticResource Theme.ControlBrush}" CornerRadius="5" Opacity="0" />
+                                            <Path x:Name="BrandGlyph"
+                                                  Width="15" Height="15"
+                                                  Stretch="Uniform"
+                                                  RenderTransformOrigin="0.5,0.5"
+                                                  Data="{StaticResource App.IconGeometry}"
+                                                  Fill="{StaticResource Theme.TextStrongBrush}">
+                                                <Path.RenderTransform>
+                                                    <RotateTransform x:Name="GlyphRotate" Angle="0" />
+                                                </Path.RenderTransform>
+                                            </Path>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Anim.120}" />
+                                                        <DoubleAnimation Storyboard.TargetName="ToggleScale" Storyboard.TargetProperty="ScaleX" To="1.05" Duration="{StaticResource Anim.120}" />
+                                                        <DoubleAnimation Storyboard.TargetName="ToggleScale" Storyboard.TargetProperty="ScaleY" To="1.05" Duration="{StaticResource Anim.120}" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Anim.150}" />
+                                                        <DoubleAnimation Storyboard.TargetName="ToggleScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="{StaticResource Anim.150}" />
+                                                        <DoubleAnimation Storyboard.TargetName="ToggleScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="{StaticResource Anim.150}" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="False">
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="GlyphRotate" Storyboard.TargetProperty="Angle" To="-18" Duration="{StaticResource Anim.200}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="GlyphRotate" Storyboard.TargetProperty="Angle" To="0" Duration="{StaticResource Anim.200}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+
+                        <TextBlock Text="IbnDetected"
+                                   Margin="9,0,6,0"
+                                   VerticalAlignment="Center"
+                                   FontFamily="{StaticResource InterSemiBold}"
+                                   FontSize="13"
+                                   Foreground="{StaticResource Theme.TextStrongBrush}" />
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Column="1"
+                                  VerticalAlignment="Bottom"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  Margin="2,6,8,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <ItemsControl x:Name="TabsItemsControl">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="TabBorder"
+                                                Height="34"
+                                                Margin="0,0,4,0"
+                                                Padding="10,0,6,0"
+                                                CornerRadius="6,6,0,0"
+                                                BorderThickness="1,1,1,0"
+                                                Cursor="Hand"
+                                                Opacity="0"
+                                                MouseLeftButtonDown="TabItem_MouseLeftButtonDown">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform x:Name="TabTransform" X="-8" Y="0" />
+                                            </Border.RenderTransform>
+                                            <Border.Triggers>
+                                                <EventTrigger RoutedEvent="Loaded">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Anim.150}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                            <DoubleAnimation Storyboard.TargetName="TabTransform" Storyboard.TargetProperty="X" From="-8" To="0" Duration="{StaticResource Anim.150}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </Border.Triggers>
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{StaticResource Theme.BackgroundBrush}" />
+                                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#181818" />
+                                                            <Trigger.EnterActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-1.5" Duration="{StaticResource Anim.150}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </Trigger.EnterActions>
+                                                            <Trigger.ExitActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="{StaticResource Anim.150}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </Trigger.ExitActions>
+                                                        </Trigger>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource Theme.SurfaceBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{StaticResource Theme.BorderBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Width="11" Height="11"
+                                                      Margin="0,0,7,0"
+                                                      Stretch="Uniform"
+                                                      Data="{StaticResource ScriptFileGeometry}"
+                                                      Fill="{StaticResource Theme.TextSecondaryBrush}" />
+                                                <TextBlock Text="{Binding DisplayTitle}"
+                                                           VerticalAlignment="Center"
+                                                           MaxWidth="140"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           FontFamily="{StaticResource InterMedium}"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource Theme.TextPrimaryBrush}" />
+                                                <Button Width="18" Height="18"
+                                                        Margin="8,0,0,0"
+                                                        Tag="{StaticResource WindowCloseGeometry}"
+                                                        Style="{StaticResource IconOnlyButton}"
+                                                        ToolTip="Close Tab"
+                                                        Click="CloseTabBtn_Click" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Button x:Name="NewTabBtn"
+                                    Width="24" Height="24"
+                                    Margin="2,0,0,5"
+                                    VerticalAlignment="Center"
+                                    Tag="{StaticResource DropdownNewTabGeometry}"
+                                    Style="{StaticResource IconOnlyButton}"
+                                    ToolTip="New Tab (Ctrl+T)"
+                                    Click="NewTabBtn_Click" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="0,0,8,0">
+                        <Button x:Name="ConsoleToggleBtn"
+                                Style="{StaticResource WindowControlButton}"
+                                ToolTip="Toggle Output Console"
+                                Margin="0,0,4,0"
+                                Click="ConsoleToggleBtn_Click">
+                            <Path Width="13" Height="13"
+                                  Stretch="Uniform"
+                                  Data="{StaticResource ConsoleGeometry}"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                        <Button x:Name="MinimizeBtn"
+                                Style="{StaticResource WindowControlButton}"
+                                ToolTip="Minimize"
+                                Click="MinimizeBtn_Click">
+                            <Rectangle Width="10" Height="1.5"
+                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                        <Button x:Name="MaximizeBtn"
+                                Style="{StaticResource WindowControlButton}"
+                                ToolTip="Maximize"
+                                Click="MaximizeBtn_Click">
+                            <Border Width="9" Height="9"
+                                    BorderThickness="1.3"
+                                    BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                        <Button x:Name="CloseBtn"
+                                Style="{StaticResource WindowCloseButton}"
+                                ToolTip="Close"
+                                Click="CloseBtn_Click">
+                            <Path Width="9" Height="9"
+                                  Stretch="Uniform"
+                                  Data="{StaticResource WindowCloseGeometry}"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1"
+                    Background="{StaticResource Theme.SurfaceBrush}"
+                    BorderBrush="{StaticResource Theme.BorderBrush}"
+                    BorderThickness="0,1,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="8,0,0,0">
+                        <RadioButton x:Name="LocalPaneRadio"
+                                     IsChecked="True"
+                                     Style="{StaticResource ScriptPaneToggleRadioButton}"
+                                     Checked="SidebarPane_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="12" Height="12"
+                                      Margin="0,0,6,0"
+                                      Stretch="Uniform"
+                                      Data="{StaticResource ScriptPaneLocalGeometry}"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Local" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="ClientsPaneRadio"
+                                     Style="{StaticResource ScriptPaneToggleRadioButton}"
+                                     Checked="SidebarPane_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="13" Height="13"
+                                      Margin="0,0,6,0"
+                                      Stretch="Uniform"
+                                      Data="{StaticResource ScriptPaneClientsGeometry}"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Clients" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Width="1" Height="20"
+                            Margin="8,0"
+                            Background="{StaticResource Theme.BorderStrongBrush}" />
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Button x:Name="ExecuteBtn"
+                                Content="Run"
+                                Tag="{StaticResource IconPlayRoundedGeometry}"
+                                Style="{StaticResource ToolbarActionButton}"
+                                ToolTip="Execute script (Ctrl+Enter or F5)"
+                                Click="ExecuteBtn_Click" />
+                        <Button x:Name="ClearBtn"
+                                Content="Clear"
+                                Tag="{StaticResource IconInkEraserRoundedGeometry}"
+                                Style="{StaticResource ToolbarActionButton}"
+                                ToolTip="Clear current editor"
+                                Click="ClearBtn_Click" />
+                        <Button x:Name="OpenBtn"
+                                Content="Open"
+                                Tag="{StaticResource IconFolderOpenRoundedGeometry}"
+                                Style="{StaticResource ToolbarActionButton}"
+                                ToolTip="Open script file (Ctrl+O)"
+                                Click="OpenBtn_Click" />
+                        <Button x:Name="SaveBtn"
+                                Content="Save"
+                                Tag="{StaticResource IconSaveRoundedGeometry}"
+                                Style="{StaticResource ToolbarActionButton}"
+                                ToolTip="Save script file (Ctrl+S)"
+                                Click="SaveBtn_Click" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="8,0,10,0">
+                        <Border x:Name="StatusPillBorder"
+                                Height="30"
+                                Margin="0,0,8,0"
+                                Padding="10,0"
+                                Background="{StaticResource Theme.CardBrush}"
+                                BorderBrush="{StaticResource Theme.BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="StatusDot"
+                                         Width="7" Height="7"
+                                         Margin="0,0,7,0"
+                                         Fill="{StaticResource Theme.NeutralForegroundBrush}">
+                                    <Ellipse.Effect>
+                                        <DropShadowEffect x:Name="StatusDotGlow" Color="#FF6FB089" BlurRadius="8" ShadowDepth="0" Opacity="0" />
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                                <TextBlock x:Name="StatusText"
+                                           Text="Not Attached"
+                                           VerticalAlignment="Center"
+                                           FontFamily="{StaticResource InterMedium}"
+                                           FontSize="12"
+                                           Foreground="{StaticResource Theme.TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="AttachBtn"
+                                Style="{StaticResource ButtonActive}"
+                                ToolTip="Attach to RobloxPlayerBeta.exe"
+                                Click="AttachBtn_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Width="12" Height="12"
+                                      Margin="0,0,6,0"
+                                      Stretch="Uniform"
+                                      Data="{StaticResource InjectBoltGeometry}"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                <TextBlock x:Name="AttachBtnText"
+                                           Text="Attach"
+                                           VerticalAlignment="Center"
+                                           FontFamily="{StaticResource InterSemiBold}"
+                                           FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SidebarColumn" Width="210" MinWidth="0" MaxWidth="420" />
+                    <ColumnDefinition x:Name="SidebarSplitterColumn" Width="4" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="SidebarHost"
+                        Grid.Column="0"
+                        Background="{StaticResource Theme.SurfaceBrush}"
+                        BorderBrush="{StaticResource Theme.BorderBrush}"
+                        BorderThickness="0,0,1,0">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="SidebarTranslate" X="0" />
+                    </Border.RenderTransform>
+                    <Grid>
+                        <Grid x:Name="LocalScriptsPanel" Margin="8">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="LocalPanelTranslate" X="0" />
+                            </Grid.RenderTransform>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="SearchSavedBox"
+                                         Grid.Column="0"
+                                         Style="{StaticResource SearchBoxStyle}"
+                                         Tag="Search Scripts..."
+                                         TextChanged="SearchSavedBox_TextChanged" />
+                                <Button Grid.Column="1"
+                                        Width="30" Height="30"
+                                        Margin="6,0,0,0"
+                                        Tag="{StaticResource RefreshGeometry}"
+                                        Style="{StaticResource IconOnlyButton}"
+                                        ToolTip="Refresh scripts list"
+                                        Click="RefreshScriptsBtn_Click" />
+                            </Grid>
+
+                            <TextBlock Grid.Row="1"
+                                       Text="WORKSPACE SCRIPTS"
+                                       Margin="2,0,0,6"
+                                       FontFamily="{StaticResource InterSemiBold}"
+                                       FontSize="10"
+                                       Foreground="{StaticResource Theme.TextMutedBrush}" />
+
+                            <ListBox x:Name="ScriptsListBox"
+                                     Grid.Row="2"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     SelectionChanged="ScriptsListBox_SelectionChanged">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                        <Setter Property="Padding" Value="8,7" />
+                                        <Setter Property="Margin" Value="0,0,0,3" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Bd"
+                                                            Background="Transparent"
+                                                            CornerRadius="5"
+                                                            Padding="{TemplateBinding Padding}">
+                                                        <Grid>
+                                                            <Border x:Name="HoverBg"
+                                                                    Margin="-8,-7"
+                                                                    Background="{StaticResource Theme.ControlBrush}"
+                                                                    CornerRadius="5"
+                                                                    Opacity="0" />
+                                                            <ContentPresenter x:Name="Presenter">
+                                                                <ContentPresenter.RenderTransform>
+                                                                    <TranslateTransform x:Name="ItemShift" X="0" />
+                                                                </ContentPresenter.RenderTransform>
+                                                            </ContentPresenter>
+                                                        </Grid>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Trigger.EnterActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Anim.120}" />
+                                                                        <DoubleAnimation Storyboard.TargetName="ItemShift" Storyboard.TargetProperty="X" To="3" Duration="{StaticResource Anim.120}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </Trigger.EnterActions>
+                                                            <Trigger.ExitActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Anim.150}" />
+                                                                        <DoubleAnimation Storyboard.TargetName="ItemShift" Storyboard.TargetProperty="X" To="0" Duration="{StaticResource Anim.150}" EasingFunction="{StaticResource Ease.CubicOut}" />
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </Trigger.ExitActions>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Theme.ControlHoverBrush}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Width="12" Height="12"
+                                                  Margin="0,0,8,0"
+                                                  Stretch="Uniform"
+                                                  Data="{StaticResource ScriptFileGeometry}"
+                                                  Fill="{StaticResource Theme.TextSecondaryBrush}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontFamily="{StaticResource InterMedium}"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource Theme.TextStrongBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           FontFamily="{StaticResource InterRegular}"
+                                                           FontSize="10"
+                                                           Foreground="{StaticResource Theme.TextMutedBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock x:Name="ScriptsEmptyState"
+                                       Grid.Row="2"
+                                       Text="No .luau or .lua scripts found."
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontFamily="{StaticResource InterRegular}"
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource Theme.TextMutedBrush}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Visibility="Collapsed" />
+                        </Grid>
+
+                        <Grid x:Name="ClientsPanel" Margin="10" Visibility="Collapsed">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="ClientsPanelTranslate" X="0" />
+                            </Grid.RenderTransform>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <TextBlock Text="ROBLOX PROCESSES"
+                                           VerticalAlignment="Center"
+                                           FontFamily="{StaticResource InterSemiBold}"
+                                           FontSize="10"
+                                           Foreground="{StaticResource Theme.TextMutedBrush}" />
+                                <Button HorizontalAlignment="Right"
+                                        Tag="{StaticResource RefreshGeometry}"
+                                        Style="{StaticResource IconOnlyButton}"
+                                        ToolTip="Scan for RobloxPlayerBeta.exe"
+                                        Click="RefreshClientsBtn_Click" />
+                            </Grid>
+
+                            <ListBox x:Name="ClientsListBox"
+                                     Grid.Row="1"
+                                     Background="Transparent"
+                                     BorderThickness="0">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border Background="{StaticResource Theme.CardBrush}"
+                                                            BorderBrush="{StaticResource Theme.BorderBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="5"
+                                                            Padding="10,8"
+                                                            Margin="0,0,0,6">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontFamily="{StaticResource InterSemiBold}"
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource Theme.TextStrongBrush}" />
+                                            <TextBlock Text="{Binding Subtitle}"
+                                                       Margin="0,2,0,0"
+                                                       FontFamily="{StaticResource InterRegular}"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource Theme.TextSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <StackPanel x:Name="ClientsEmptyState"
+                                        Grid.Row="1"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <Path Width="24" Height="24"
+                                      HorizontalAlignment="Center"
+                                      Stretch="Uniform"
+                                      Data="{StaticResource ScriptPaneClientsGeometry}"
+                                      Fill="{StaticResource Theme.TextMutedBrush}" />
+                                <TextBlock Text="RobloxPlayerBeta.exe not detected"
+                                           Margin="0,8,0,0"
+                                           FontFamily="{StaticResource InterMedium}"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource Theme.TextSecondaryBrush}"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Button x:Name="DetachBtn"
+                                    Grid.Row="2"
+                                    Content="Detach Session"
+                                    Height="28"
+                                    Style="{StaticResource ToolbarActionButton}"
+                                    HorizontalContentAlignment="Center"
+                                    Click="DetachBtn_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <GridSplitter x:Name="SidebarSplitter"
+                              Grid.Column="1"
+                              Width="4"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch"
+                              Background="Transparent"
+                              ResizeBehavior="PreviousAndNext"
+                              ResizeDirection="Columns" />
+
+                <Grid Grid.Column="2" Background="{StaticResource Theme.BackgroundBrush}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="160" />
+                        <RowDefinition x:Name="ConsoleSplitterRow" Height="4" />
+                        <RowDefinition x:Name="ConsoleRow" Height="135" MinHeight="0" MaxHeight="320" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Background="{StaticResource Theme.BackgroundBrush}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="46" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="24" />
+                        </Grid.RowDefinitions>
+
+                        <Image Grid.Row="0" Grid.Column="1"
+                               Source="pack://application:,,,/Assets/logo_transparent.png"
+                               Width="140" Height="140"
+                               Opacity="0.05"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom"
+                               Margin="0,0,18,12"
+                               IsHitTestVisible="False" />
+
+                        <Border Grid.Row="0" Grid.Column="0"
+                                Background="#121212"
+                                BorderBrush="{StaticResource Theme.BorderBrush}"
+                                BorderThickness="0,0,1,0">
+                            <ScrollViewer x:Name="GutterScrollViewer"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          IsHitTestVisible="False">
+                                <TextBlock x:Name="LineNumbersText"
+                                           Text="1"
+                                           Padding="0,10,8,10"
+                                           TextAlignment="Right"
+                                           FontFamily="{StaticResource EditorMonoFont}"
+                                           FontSize="13"
+                                           LineHeight="20"
+                                           LineStackingStrategy="BlockLineHeight"
+                                           Foreground="{StaticResource Theme.TextDisabledBrush}" />
+                            </ScrollViewer>
+                        </Border>
+
+                        <TextBox x:Name="EditorTextBox"
+                                 Grid.Row="0" Grid.Column="1"
+                                 Padding="12,10"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Foreground="{StaticResource Theme.TextStrongBrush}"
+                                 CaretBrush="#FFFFFFFF"
+                                 SelectionBrush="#3DFFFFFF"
+                                 FontFamily="{StaticResource EditorMonoFont}"
+                                 FontSize="13"
+                                 AcceptsReturn="True"
+                                 AcceptsTab="True"
+                                 TextWrapping="NoWrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"
+                                 ScrollViewer.ScrollChanged="EditorTextBox_ScrollChanged"
+                                 TextChanged="EditorTextBox_TextChanged"
+                                 SelectionChanged="EditorTextBox_SelectionChanged">
+                            <TextBox.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="LineHeight" Value="20" />
+                                    <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                                </Style>
+                            </TextBox.Resources>
+                        </TextBox>
+
+                        <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                Background="{StaticResource Theme.SurfaceBrush}"
+                                BorderBrush="{StaticResource Theme.BorderBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="12,0">
+                            <Grid>
+                                <TextBlock x:Name="ActiveFileLabel"
+                                           Text="Untitled.luau"
+                                           VerticalAlignment="Center"
+                                           FontFamily="{StaticResource InterRegular}"
+                                           FontSize="11"
+                                           Foreground="{StaticResource Theme.TextMutedBrush}" />
+                                <TextBlock x:Name="CursorPosLabel"
+                                           Text="Ln 1, Col 1  •  Luau"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           FontFamily="{StaticResource InterRegular}"
+                                           FontSize="11"
+                                           Foreground="{StaticResource Theme.TextSecondaryBrush}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <GridSplitter x:Name="ConsoleSplitter"
+                                  Grid.Row="1"
+                                  Height="4"
+                                  HorizontalAlignment="Stretch"
+                                  VerticalAlignment="Stretch"
+                                  Background="Transparent"
+                                  ResizeBehavior="PreviousAndNext"
+                                  ResizeDirection="Rows" />
+
+                    <Border x:Name="ConsoleHost"
+                            Grid.Row="2"
+                            Background="{StaticResource Theme.SurfaceBrush}"
+                            BorderBrush="{StaticResource Theme.BorderBrush}"
+                            BorderThickness="0,1,0,0">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="ConsoleTranslate" Y="0" />
+                        </Border.RenderTransform>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="30" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0"
+                                    BorderBrush="{StaticResource Theme.BorderBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="12,0,8,0">
+                                <Grid>
+                                    <TextBlock Text="OUTPUT CONSOLE"
+                                               VerticalAlignment="Center"
+                                               FontFamily="{StaticResource InterSemiBold}"
+                                               FontSize="10.5"
+                                               Foreground="{StaticResource Theme.TextSecondaryBrush}" />
+                                    <Button HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Tag="{StaticResource IconInkEraserRoundedGeometry}"
+                                            Style="{StaticResource IconOnlyButton}"
+                                            ToolTip="Clear console output"
+                                            Click="ClearConsoleBtn_Click" />
+                                </Grid>
+                            </Border>
+
+                            <TextBox x:Name="ConsoleOutputBox"
+                                     Grid.Row="1"
+                                     Padding="12,8"
+                                     Background="{StaticResource Theme.BackgroundBrush}"
+                                     BorderThickness="0"
+                                     Foreground="{StaticResource Theme.TextPrimaryBrush}"
+                                     FontFamily="{StaticResource EditorMonoFont}"
+                                     FontSize="12"
+                                     IsReadOnly="True"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Border x:Name="ToastBanner"
+                    Grid.Row="2"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,16,16"
+                    Padding="12,9"
+                    MaxWidth="360"
+                    Background="{StaticResource Theme.CardBrush}"
+                    BorderBrush="{StaticResource Theme.BorderStrongBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Opacity="0"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False">
+                <Border.Effect>
+                    <DropShadowEffect Color="#FF000000" BlurRadius="14" ShadowDepth="4" Opacity="0.45" />
+                </Border.Effect>
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="ToastTranslate" Y="14" />
+                </Border.RenderTransform>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="ToastDot"
+                             Width="8" Height="8"
+                             Margin="0,0,9,0"
+                             Fill="{StaticResource Theme.SuccessForegroundBrush}" />
+                    <TextBlock x:Name="ToastText"
+                               Text=""
+                               FontFamily="{StaticResource InterMedium}"
+                               FontSize="12"
+                               Foreground="{StaticResource Theme.TextStrongBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
